@@ -1,0 +1,5 @@
+body { min-height: 100vh; display: flex; flex-direction: column; }
+main { flex: 1; }
+.card { border-radius: .75rem; }
+.table td, .table th { white-space: nowrap; }
+@media (max-width: 576px) { .navbar .d-flex { flex-wrap: wrap; margin-top: .5rem; } }
