@@ -24,7 +24,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($cur && (float)$d['amount'] < (float)$cur['paid']) $errors[] = 'Amount cannot be less than what is already repaid (' . money($cur['paid']) . ').';
     }
     if (!$errors) {
-        try { Debt::save(uid(), $id ?: null, $d); flash('success', 'Debt saved.'); redirect('debts.php'); }
+        try { $new = Debt::save(uid(), $id ?: null, $d); flash('success', 'Debt saved.'); redirect('debt-view.php?id=' . $new); }
         catch (PDOException $e) { error_log($e->getMessage()); $errors[] = 'Something went wrong, try again.'; }
     }
 }
