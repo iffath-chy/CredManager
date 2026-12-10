@@ -20,11 +20,11 @@ function setLoading(btn, on) {
 }
 
 // ---------- dark mode (saved per user) ----------
-document.getElementById('themeToggle')?.addEventListener('click', async () => {
+document.querySelectorAll('.js-theme').forEach(btn => btn.addEventListener('click', async () => {
   const next = document.documentElement.dataset.bsTheme === 'dark' ? 'light' : 'dark';
   document.documentElement.dataset.bsTheme = next;
   await post(BASE + '/api/theme.php', { theme: next });   // silently saves; ignored if logged out
-});
+}));
 
 // ---------- delete a row without reloading ----------
 document.querySelectorAll('.js-delete').forEach(btn => btn.addEventListener('click', async () => {
