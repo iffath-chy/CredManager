@@ -101,7 +101,7 @@ class Assistant
         $proposals = []; $text = '';
         for ($i = 0; $i < self::MAX_STEPS; $i++) {
             $r = self::api([
-                'model' => $c['model'] ?? 'gemini-2.5-flash', 'max_tokens' => 1024,
+                'model' => $c['model'] ?? 'gemini-3.5-flash-lite', 'max_tokens' => 1024,
                 'messages' => $messages, 'tools' => self::tools(),
             ]);
             $msg = $r['choices'][0]['message'] ?? null;
