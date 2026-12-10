@@ -20,7 +20,7 @@ require 'includes/header.php';
 <?php if (!$ready): ?>
   <div class="card"><div class="card-body">
     <h5>The assistant isn't set up yet</h5>
-    <p class="mb-0 text-body-secondary">Add your API key to <code>config/secrets.php</code> (the <code>anthropic</code> section), then reload this page.</p>
+    <p class="mb-0 text-body-secondary">Add your API key to <code>config/secrets.php</code> (the <code>ai</code> section), then reload this page.</p>
   </div></div>
 <?php else: ?>
   <div class="chat">

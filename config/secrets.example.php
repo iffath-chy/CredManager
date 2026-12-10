@@ -7,8 +7,9 @@ return [
         'client_secret' => 'PASTE_CLIENT_SECRET_HERE',
         'redirect_uri'  => 'http://localhost/CredManager/google-callback.php',
     ],
-    'anthropic' => [
-        'api_key' => 'PASTE_LATER',
-        'model'   => 'claude-sonnet-5-5',
+    'ai' => [
+        'api_key'  => 'PASTE_YOUR_AI_STUDIO_KEY',
+        'base_url' => 'https://generativelanguage.googleapis.com/v1beta/openai',
+        'model'    => 'gemini-2.5-flash',
     ],
 ];

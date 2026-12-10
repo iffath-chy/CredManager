@@ -10,7 +10,7 @@ class Assistant
     {
         $f = __DIR__ . '/../config/secrets.php';
         $all = is_file($f) ? require $f : [];
-        return $all['anthropic'] ?? [];
+        return $all['ai'] ?? [];
     }
 
     public static function configured(): bool
@@ -46,47 +46,45 @@ class Assistant
 
     private static function tools(): array
     {
+        $fn = fn(string $name, string $desc, ?array $params = null) => ['type' => 'function', 'function' =>
+            ['name' => $name, 'description' => $desc] + ($params ? ['parameters' => $params] : [])];
         return [
-            ['name' => 'get_summary',
-             'description' => 'Totals for the active workspace: money to receive, money to pay, overdue amount and count, and overdue aging buckets (1-30, 31-60, 60+ days). Amounts in BDT.',
-             'input_schema' => ['type' => 'object', 'properties' => new stdClass()]],
-            ['name' => 'list_debts',
-             'description' => 'List debts in the active workspace, newest first. Use filters to narrow. Returns at most 15.',
-             'input_schema' => ['type' => 'object', 'properties' => [
-                 'status' => ['type' => 'string', 'enum' => ['active', 'overdue', 'completed']],
-                 'type'   => ['type' => 'string', 'enum' => ['lent', 'borrowed'], 'description' => 'lent = they owe the user; borrowed = the user owes them'],
-                 'search' => ['type' => 'string', 'description' => 'part of a contact name or debt description'],
-                 'limit'  => ['type' => 'integer', 'minimum' => 1, 'maximum' => 15],
-             ]]],
-            ['name' => 'get_debt',
-             'description' => 'Full details and valid repayment history of one debt.',
-             'input_schema' => ['type' => 'object', 'properties' => ['debt_id' => ['type' => 'integer']], 'required' => ['debt_id']]],
-            ['name' => 'propose_repayment',
-             'description' => 'Propose recording a repayment on a debt. This does NOT save anything: the user must press Confirm in the app. Call it only when the user clearly asked to record a payment and you know the debt_id (use list_debts or get_debt first).',
-             'input_schema' => ['type' => 'object', 'properties' => [
-                 'debt_id' => ['type' => 'integer'],
-                 'amount'  => ['type' => 'number', 'description' => 'BDT, more than 0'],
-                 'method'  => ['type' => 'string', 'enum' => ['Cash', 'bKash', 'Nagad', 'Bank', 'Other']],
-                 'notes'   => ['type' => 'string'],
-             ], 'required' => ['debt_id', 'amount', 'method']]],
+            $fn('get_summary', 'Totals for the active workspace: money to receive, money to pay, overdue amount and count, and overdue aging buckets (1-30, 31-60, 60+ days). Amounts in BDT.'),
+            $fn('list_debts', 'List debts in the active workspace, newest first. Use filters to narrow. Returns at most 15.', [
+                'type' => 'object', 'properties' => [
+                    'status' => ['type' => 'string', 'enum' => ['active', 'overdue', 'completed']],
+                    'type'   => ['type' => 'string', 'enum' => ['lent', 'borrowed'], 'description' => 'lent = they owe the user; borrowed = the user owes them'],
+                    'search' => ['type' => 'string', 'description' => 'part of a contact name or debt description'],
+                    'limit'  => ['type' => 'integer', 'description' => 'how many to return, 1 to 15'],
+                ]]),
+            $fn('get_debt', 'Full details and valid repayment history of one debt.', [
+                'type' => 'object', 'properties' => ['debt_id' => ['type' => 'integer']], 'required' => ['debt_id']]),
+            $fn('propose_repayment', 'Propose recording a repayment on a debt. This does NOT save anything: the user must press Confirm in the app. Call it only when the user clearly asked to record a payment and you know the debt_id (use list_debts or get_debt first).', [
+                'type' => 'object', 'properties' => [
+                    'debt_id' => ['type' => 'integer'],
+                    'amount'  => ['type' => 'number', 'description' => 'BDT, more than 0'],
+                    'method'  => ['type' => 'string', 'enum' => ['Cash', 'bKash', 'Nagad', 'Bank', 'Other']],
+                    'notes'   => ['type' => 'string'],
+                ], 'required' => ['debt_id', 'amount', 'method']]),
         ];
     }
 
     private static function api(array $body): ?array
     {
         $c = self::cfg();
-        $ch = curl_init('https://api.anthropic.com/v1/messages');
+        $url = rtrim($c['base_url'] ?? 'https://generativelanguage.googleapis.com/v1beta/openai', '/') . '/chat/completions';
+        $ch = curl_init($url);
         curl_setopt_array($ch, [
-            CURLOPT_POST => true, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 45, CURLOPT_CONNECTTIMEOUT => 8,
-            CURLOPT_HTTPHEADER => ['content-type: application/json', 'x-api-key: ' . $c['api_key'], 'anthropic-version: 2023-06-01'],
+            CURLOPT_POST => true, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 60, CURLOPT_CONNECTTIMEOUT => 8,
+            CURLOPT_HTTPHEADER => ['Content-Type: application/json', 'Authorization: Bearer ' . $c['api_key']],
             CURLOPT_POSTFIELDS => json_encode($body, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE),
         ]);
         $res = curl_exec($ch);
-        if ($res === false) { error_log('Anthropic cURL error: ' . curl_error($ch)); curl_close($ch); return null; }
+        if ($res === false) { error_log('AI cURL error: ' . curl_error($ch)); curl_close($ch); return null; }
         $http = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
         curl_close($ch);
         $json = json_decode($res, true);
-        if ($http !== 200 || !is_array($json)) { error_log("Anthropic API HTTP $http: " . substr($res, 0, 300)); return null; }
+        if ($http !== 200 || !is_array($json)) { error_log("AI API HTTP $http: " . substr($res, 0, 400)); return null; }
         return $json;
     }
 
@@ -96,37 +94,30 @@ class Assistant
         $c = self::cfg();
         $hist = array_slice($_SESSION['ai_chat'] ?? [], -10);
         while ($hist && $hist[0]['role'] !== 'user') array_shift($hist);   // must start with a user turn
-        $messages = [];
+        $messages = [['role' => 'system', 'content' => self::system()]];
         foreach ($hist as $h) $messages[] = ['role' => $h['role'], 'content' => $h['text']];
         $messages[] = ['role' => 'user', 'content' => $message];
 
         $proposals = []; $text = '';
         for ($i = 0; $i < self::MAX_STEPS; $i++) {
             $r = self::api([
-                'model' => $c['model'] ?? 'claude-sonnet-5-5', 'max_tokens' => 1024,
-                'system' => self::system(), 'tools' => self::tools(), 'messages' => $messages,
+                'model' => $c['model'] ?? 'gemini-2.5-flash', 'max_tokens' => 1024,
+                'messages' => $messages, 'tools' => self::tools(),
             ]);
-            if ($r === null) return ['ok' => false, 'message' => "The assistant couldn't be reached. Please try again."];
+            $msg = $r['choices'][0]['message'] ?? null;
+            if ($msg === null) return ['ok' => false, 'message' => "The assistant couldn't be reached. Please try again."];
 
-            $content = $r['content'] ?? [];
-            foreach ($content as &$b) {                     // an empty input must be sent back as {} not []
-                if (($b['type'] ?? '') === 'tool_use' && empty($b['input'])) $b['input'] = new stdClass();
-            }
-            unset($b);
+            $calls = $msg['tool_calls'] ?? [];
+            if (!$calls) { $text = (string)($msg['content'] ?? ''); break; }   // finished: plain answer
 
-            if (($r['stop_reason'] ?? '') !== 'tool_use') { // finished: collect the text
-                foreach ($content as $b) if (($b['type'] ?? '') === 'text') $text .= $b['text'];
-                break;
+            $messages[] = $msg;                                  // keep the assistant's tool request in the conversation
+            foreach ($calls as $tc) {
+                $args = json_decode($tc['function']['arguments'] ?? '{}', true);
+                if (!is_array($args)) $args = [];
+                $out = self::runTool((string)($tc['function']['name'] ?? ''), $args, $uid, $proposals);
+                $messages[] = ['role' => 'tool', 'tool_call_id' => $tc['id'] ?? '',
+                               'content' => json_encode($out, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE)];
             }
-            $messages[] = ['role' => 'assistant', 'content' => $content];
-            $results = [];
-            foreach ($content as $b) {
-                if (($b['type'] ?? '') !== 'tool_use') continue;
-                $out = self::runTool((string)$b['name'], (array)($b['input'] ?? []), $uid, $proposals);
-                $results[] = ['type' => 'tool_result', 'tool_use_id' => $b['id'],
-                              'content' => json_encode($out, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE)];
-            }
-            $messages[] = ['role' => 'user', 'content' => $results];
         }
         $text = trim($text) ?: "I couldn't finish that one. Try asking in a simpler way.";
 
