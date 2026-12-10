@@ -5,10 +5,11 @@ CREATE TABLE users (
   user_id INT AUTO_INCREMENT PRIMARY KEY,
   full_name VARCHAR(100) NOT NULL,
   email VARCHAR(150) NOT NULL UNIQUE,
-  password VARCHAR(255) NOT NULL,
+  google_id VARCHAR(255) NULL UNIQUE,
+  password VARCHAR(255) NULL,
   account_type ENUM('personal','business') NOT NULL DEFAULT 'personal',
   role ENUM('user','admin') NOT NULL DEFAULT 'user',
-  theme ENUM('light','dark') NOT NULL DEFAULT 'light',
+  theme ENUM('light','dark') NOT NULL DEFAULT 'dark',
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 ) ENGINE=InnoDB;
@@ -96,4 +97,12 @@ CREATE TABLE login_attempts (
   ip_address VARCHAR(45) NOT NULL,
   attempted_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   INDEX (email, attempted_at)
+) ENGINE=InnoDB;
+
+CREATE TABLE ai_requests (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  user_id INT NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  INDEX (user_id, created_at),
+  FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
