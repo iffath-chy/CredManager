@@ -40,12 +40,17 @@ $title = 'Profile'; require 'includes/header.php';
       <div class="mb-3"><label class="form-label">Account type</label><select name="type" class="form-select">
         <option value="personal" <?= $user['account_type']==='personal'?'selected':'' ?>>Personal</option><option value="business" <?= $user['account_type']==='business'?'selected':'' ?>>Business</option></select></div>
       <button class="btn btn-primary">Save</button></form></div></div></div>
+<?php if (!empty($user['password'])): ?>
   <div class="col-lg-4"><div class="card"><div class="card-header">Change password</div><div class="card-body">
     <form method="post" novalidate><?= csrf_field() ?><input type="hidden" name="action" value="password">
       <div class="mb-2"><input type="password" name="current" class="form-control" placeholder="Current password" required></div>
       <div class="mb-2"><input type="password" name="new" class="form-control" placeholder="New password (8+ chars)" minlength="8" required></div>
       <div class="mb-3"><input type="password" name="confirm" class="form-control" placeholder="Confirm new password" required></div>
       <button class="btn btn-primary">Change</button></form></div></div></div>
+<?php else: ?>
+  <div class="col-lg-4"><div class="card"><div class="card-header">Password</div>
+    <div class="card-body text-body-secondary">You sign in with Google, so there is no password to change.</div></div></div>
+<?php endif; ?>
   <div class="col-lg-4"><div class="card"><div class="card-header">Businesses</div><div class="card-body">
     <ul class="small"><?php foreach (Business::forUser(uid()) as $b): ?><li><?= e($b['business_name']) ?></li><?php endforeach; ?></ul>
     <form method="post" novalidate><?= csrf_field() ?><input type="hidden" name="action" value="business">
@@ -53,4 +58,3 @@ $title = 'Profile'; require 'includes/header.php';
       <div class="mb-3"><input name="phone" class="form-control" placeholder="Phone (optional)"></div>
       <button class="btn btn-outline-primary">Add business</button></form></div></div></div>
 </div>
-<?php require 'includes/footer.php'; ?>

@@ -31,6 +31,10 @@ $title = 'Login'; require 'includes/header.php';
 ?>
 <div class="row justify-content-center"><div class="col-md-6 col-lg-4">
   <h2 class="mb-3">Login</h2>
+    <?php if (Google::configured()): ?>
+    <a href="google-login.php" class="btn btn-google w-100 mb-3"><i class="bi bi-google me-2"></i>Continue with Google</a>
+    <div class="divider"><span>or</span></div>
+  <?php endif; ?>
   <?php if ($error): ?><div class="alert alert-danger"><?= e($error) ?></div><?php endif; ?>
   <form method="post" novalidate>
     <?= csrf_field() ?>

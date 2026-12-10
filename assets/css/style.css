@@ -164,3 +164,10 @@ h1, h2, h3, h4, h5 { font-weight: 800; letter-spacing: -.02em; }
         background: linear-gradient(180deg, rgba(29,185,84,.45), var(--sp-surface) 90%); }
 .hero h1 { font-weight: 900; letter-spacing: -.03em; font-size: clamp(2rem, 5vw, 3.5rem); }
 .feature i { font-size: 1.8rem; color: var(--sp-green); }
+
+/* ---------- Google button + "or" divider ---------- */
+.btn-google { background: #fff; color: #1f1f1f; border: 1px solid #dadce0; }
+.btn-google:hover { background: #f1f3f4; color: #1f1f1f; border-color: #dadce0; }
+.divider { display: flex; align-items: center; gap: .75rem; margin-bottom: 1rem;
+           color: var(--bs-secondary-color); font-size: .8rem; text-transform: uppercase; letter-spacing: .08em; }
+.divider::before, .divider::after { content: ""; flex: 1; height: 1px; background: var(--bs-border-color); }

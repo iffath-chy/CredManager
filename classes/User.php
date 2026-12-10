@@ -38,7 +38,7 @@ class User
             return ['user' => null, 'error' => 'Too many failed attempts. Try again in 15 minutes.'];
         }
         $u = self::findByEmail($email);
-        if ($u && password_verify($pass, $u['password'])) {
+        if ($u && !empty($u['password']) && password_verify($pass, $u['password'])) {
             Database::get()->prepare("DELETE FROM login_attempts WHERE email = ?")->execute([$email]);
             return ['user' => $u, 'error' => null];
         }
@@ -56,7 +56,7 @@ class User
     public static function changePassword(int $id, string $current, string $new): bool
     {
         $u = self::find($id);
-        if (!$u || !password_verify($current, $u['password'])) return false;
+        if (!$u || empty($u['password']) || !password_verify($current, $u['password'])) return false;
         Database::get()->prepare("UPDATE users SET password=? WHERE user_id=?")
             ->execute([password_hash($new, PASSWORD_DEFAULT), $id]);
         return true;
@@ -65,5 +65,26 @@ class User
     public static function setTheme(int $id, string $theme): void
     {
         Database::get()->prepare("UPDATE users SET theme=? WHERE user_id=?")->execute([$theme, $id]);
+    }
+
+    public static function findByGoogleId(string $sub): ?array
+    {
+        $s = Database::get()->prepare("SELECT * FROM users WHERE google_id = ?");
+        $s->execute([$sub]);
+        return $s->fetch() ?: null;
+    }
+
+    public static function createFromGoogle(string $sub, string $name, string $email): int
+    {
+        $db = Database::get();
+        $db->prepare("INSERT INTO users (full_name, email, google_id) VALUES (?,?,?)")
+           ->execute([mb_substr($name, 0, 100), $email, $sub]);
+        return (int)$db->lastInsertId();
+    }
+
+    // Links Google to an existing email account and removes its old password (see the note below).
+    public static function linkGoogle(int $id, string $sub): void
+    {
+        Database::get()->prepare("UPDATE users SET google_id = ?, password = NULL WHERE user_id = ?")->execute([$sub, $id]);
     }
 }

@@ -79,3 +79,14 @@ function valid_date(?string $d): bool
     $x = DateTime::createFromFormat('Y-m-d', (string)$d);
     return $x && $x->format('Y-m-d') === $d;
 }
+
+// One place that starts a logged-in session (used by Google sign-in).
+function login_user(array $u): void
+{
+    session_regenerate_id(true);           // stops session fixation
+    $_SESSION['user_id'] = (int)$u['user_id'];
+    $_SESSION['name'] = $u['full_name'];
+    $_SESSION['role'] = $u['role'];
+    $_SESSION['theme'] = $u['theme'];
+    $_SESSION['business_id'] = null;
+}
