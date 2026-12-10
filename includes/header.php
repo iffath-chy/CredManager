@@ -12,6 +12,7 @@ $nav = [
     ['dashboard.php',     'bi-house-door', 'Home',     ['dashboard.php']],
     ['debts.php',         'bi-cash-coin',  'Debts',    ['debts.php', 'debt-form.php', 'debt-view.php']],
     ['contacts.php',      'bi-people',     'Contacts', ['contacts.php', 'contact-form.php']],
+    ['assistant.php',     'bi-stars',      'Assistant', ['assistant.php']],
     ['notifications.php', 'bi-bell',       'Alerts',   ['notifications.php']],
 ];
 $scopeForm = function (): void { ?>
