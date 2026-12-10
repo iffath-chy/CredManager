@@ -13,7 +13,7 @@
 </nav>
 <?php else: ?>
 </main>
-<footer class="text-center text-body-secondary small py-4">CredManager &copy; <?= date('Y') ?> — SWE-322 Web Programming Practice Lab</footer>
+<footer class="text-center text-body-secondary small py-4">CredManager &copy; <?= date('Y') ?> — Iffath Parvez Choudhury</footer>
 <?php endif; ?>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script src="<?= BASE_URL ?>/assets/js/script.js"></script>
