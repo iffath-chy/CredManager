@@ -326,8 +326,6 @@ CredManager/
 
 AI tools (Claude) were used while building this project, in line with the course rules. Every feature, with its prompt, what the AI produced and what I changed or tested, is recorded in [`docs/AI_LOG.md`](docs/AI_LOG.md).
 
-**Built without AI:** _(write the name of your hand-built feature here before submitting)_
-
 ## Limitations and future work
 
 - Runs locally on XAMPP. It has not been deployed to a public server.
