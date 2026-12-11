@@ -345,4 +345,5 @@ AI tools (Claude) were used while building this project, in line with the course
 - Google OAuth 2.0 and the Gemini API
 - The interface is **inspired by** Spotify's dark style. CredManager is not affiliated with Spotify and uses none of its logos or branding.
 
-Academic project for SWE-322. Not licensed for commercial use.
+## Live Link
+- https://iffath-chy.infinityfreeapp.com/CredManager/
